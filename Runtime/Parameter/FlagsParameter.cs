@@ -1,4 +1,5 @@
 using System;
+using R3;
 
 namespace MyUtils.Parameter
 {
@@ -18,5 +19,8 @@ namespace MyUtils.Parameter
 
         /// <summary>フラグを持っているか確認</summary>
         public bool HasFlag(T index) => HasFlag((int)(object)index);
+
+        /// <summary>フラグの変化を購読する</summary>
+        public Observable<bool> GetFlagObservable(T index) => GetFlagObservable((int)(object)index);
     }
 }

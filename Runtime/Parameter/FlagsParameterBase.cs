@@ -64,6 +64,15 @@ namespace MyUtils.Parameter
             _current.Value = result;
         }
 
+        /// <summary>
+        /// 指定したフラグの変化を購読する。購読した瞬間に現在の値を流し、以後は値が変わったときだけ流す。
+        /// 範囲外の index の場合は何も流さない。
+        /// </summary>
+        public Observable<bool> GetFlagObservable(int index) =>
+            IsIndexOutOfRange(index)
+                ? Observable.Empty<bool>()
+                : _current.Select(value => (value & (1UL << index)) != 0).DistinctUntilChanged();
+
         protected static bool IsIndexOutOfRange(int index)
         {
             if (index is < 0 or >= 64)
