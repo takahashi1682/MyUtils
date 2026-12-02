@@ -71,17 +71,11 @@ namespace MyUtils.Parameter
         public Observable<bool> GetFlagObservable(int index) =>
             IsIndexOutOfRange(index)
                 ? Observable.Empty<bool>()
-                : _current.Select(value => (value & (1UL << index)) != 0).DistinctUntilChanged();
+                : _current.Select(value => (value & 1UL << index) != 0).DistinctUntilChanged();
 
-        protected static bool IsIndexOutOfRange(int index)
-        {
-            if (index is < 0 or >= 64)
-            {
-                Debug.LogError($"Flag index {index} is out of range (0-63).");
-                return true;
-            }
-
-            return false;
-        }
+        protected static bool IsIndexOutOfRange(int index) =>
+            index is < 0 or >= 64 ?
+                throw new ArgumentOutOfRangeException(nameof(index), "Index must be between 0 and 63.") :
+                false;
     }
 }

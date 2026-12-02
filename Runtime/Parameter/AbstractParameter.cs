@@ -88,7 +88,7 @@ namespace MyUtils.Parameter
         public T CurrentValue => Current.CurrentValue;
         public T MinValue => Min.CurrentValue;
         public T MaxValue => Max.CurrentValue;
-        
+
         public abstract ReadOnlyReactiveProperty<T> Current { get; }
         public abstract ReadOnlyReactiveProperty<T> Min { get; }
         public abstract ReadOnlyReactiveProperty<T> Max { get; }
@@ -111,7 +111,7 @@ namespace MyUtils.Parameter
 
         protected readonly Subject<T> _subSubject = new();
         public Observable<T> OnSub => _subSubject;
-
+        
         public abstract ReadOnlyReactiveProperty<bool> IsFull { get; }
         public abstract ReadOnlyReactiveProperty<bool> IsEmpty { get; }
 

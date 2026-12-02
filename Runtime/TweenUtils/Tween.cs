@@ -20,6 +20,7 @@ namespace MyUtils.TweenUtils
         private LoopType _loopType = LoopType.Restart;
         private bool _inverted;
         private bool _autoKill = true;
+        private UpdateTiming _updateTiming = UpdateTiming.Update;
 
         private Action _onComplete;
         private Action _onKill;
@@ -107,6 +108,13 @@ namespace MyUtils.TweenUtils
         public Tween SetAutoKill(bool autoKill)
         {
             _autoKill = autoKill;
+            return this;
+        }
+
+        /// <summary>Update と FixedUpdate のどちらのタイミングで進めるか</summary>
+        public Tween SetUpdate(UpdateTiming timing)
+        {
+            _updateTiming = timing;
             return this;
         }
 
@@ -224,6 +232,12 @@ namespace MyUtils.TweenUtils
             RunLoopAsync(_cts.Token).Forget();
         }
 
+        private PlayerLoopTiming LoopTiming =>
+            _updateTiming == UpdateTiming.FixedUpdate ? PlayerLoopTiming.FixedUpdate : PlayerLoopTiming.Update;
+
+        private float DeltaTime =>
+            _updateTiming == UpdateTiming.FixedUpdate ? Time.fixedDeltaTime : Time.deltaTime;
+
         private async UniTaskVoid RunLoopAsync(CancellationToken token)
         {
             try
@@ -232,11 +246,11 @@ namespace MyUtils.TweenUtils
                 {
                     if (!_isPlaying)
                     {
-                        await UniTask.Yield(PlayerLoopTiming.Update, token);
+                        await UniTask.Yield(LoopTiming, token);
                         continue;
                     }
 
-                    bool finished = StepFrame(Time.deltaTime);
+                    bool finished = StepFrame(DeltaTime);
 
                     if (finished)
                     {
@@ -249,7 +263,7 @@ namespace MyUtils.TweenUtils
                         }
                     }
 
-                    await UniTask.Yield(PlayerLoopTiming.Update, token);
+                    await UniTask.Yield(LoopTiming, token);
                 }
             }
             catch (OperationCanceledException)

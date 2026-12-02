@@ -23,6 +23,8 @@ namespace MyUtils.TweenUtils
         public Ease Ease = Ease.InSine;
         public int Loops = -1;
         public LoopType LoopType = LoopType.Yoyo;
+        [Tooltip("Update: 普通の動き。FixedUpdate: 物理(Rigidbody)と動きを合わせたいとき")]
+        public UpdateTiming UpdateTiming = UpdateTiming.Update;
         public LinkBehaviour LinkBehaviour = LinkBehaviour.PauseOnDisable;
         public bool Inverted;
         public bool IsAutoPlayOnStart = true;
@@ -61,6 +63,7 @@ namespace MyUtils.TweenUtils
                 .SetLink(gameObject, LinkBehaviour)
                 .SetInverted(Inverted)
                 .SetAutoKill(IsAutoKill)
+                .SetUpdate(UpdateTiming)
                 .OnComplete(() =>
                 {
                     if (IsAutoDisable) gameObject.SetActive(false);
