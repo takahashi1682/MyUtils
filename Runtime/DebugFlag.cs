@@ -5,12 +5,12 @@ using UnityEngine;
 namespace MyUtils.Misc
 {
     /// <summary>
-    /// エディタのウィンドウ(Window/MyUtils/Debug Flag Window)で切り替える、50個のデバッグフラグ。
-    /// スクリプトからは if (DebugFlag.IsOn(1)) の1行で使う(番号は1〜50)。ビルドでは常に false になる。
+    /// エディタのウィンドウ(Window/MyUtils/Debug Flag Window)で切り替える、30個のデバッグフラグ。
+    /// スクリプトからは if (DebugFlag.IsOn(1)) の1行で使う(番号は1〜30)。ビルドでは常に false になる。
     /// </summary>
     public static class DebugFlag
     {
-        public const int Count = 50;
+        public const int Count = 30;
 
 #if UNITY_EDITOR
         private static readonly bool?[] Flags = new bool?[Count];

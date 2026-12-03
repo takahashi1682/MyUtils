@@ -8,10 +8,12 @@ using UnityEngine;
 namespace MyUtils
 {
     /// <summary>
-    /// DebugFlag の50個のフラグを切り替えるウィンドウ。再生中でも切り替えられる。
+    /// DebugFlag の30個のフラグを切り替えるウィンドウ。再生中でも切り替えられる。
     /// フラグの横には、何に使っているかのメモを残せる。
     /// フラグがオンのまま再生を始めると、消し忘れに気づけるようにコンソールへ警告を出す。
-    /// 一番上では、再生中の FPS の上限(10 / 30 / 60 / 144 / 上限なし)を選べる。
+    /// 一番上のボタンで、再生中のゲームを一時停止したり、1フレームずつ進めたりできる。
+    /// その下では、再生中の TimeScale(ゲームの速さ)を変えられる。0 / 0.5 / 1 / 1.5 / 2 はボタンでも選べる。
+    /// さらにその下では、再生中の FPS の上限(10 / 30 / 60 / 144 / 上限なし)を選べる。
     /// </summary>
     public class DebugFlagWindow : EditorWindow
     {
@@ -33,11 +35,31 @@ namespace MyUtils
             set => EditorPrefs.SetInt(FpsPrefsKey, value);
         }
 
+        // TimeScale。スライダーは 0〜2 で、それより大きい値は入力欄で入れる(Unity の上限は 100)
+        private const float TimeScaleSliderMax = 2;
+        private const float TimeScaleMax = 100;
+
+        // TimeScale をワンクリックで選べるボタン
+        private static readonly float[] TimeScalePresets = { 0, 0.5f, 1, 1.5f, 2 };
+        private static readonly string[] TimeScalePresetLabels = { "0", "0.5", "1", "1.5", "2" };
+
+        private static string TimeScalePrefsKey => $"{Application.productName}.MyUtils.DebugFlagTimeScale";
+
+        private static float TimeScale
+        {
+            get => EditorPrefs.GetFloat(TimeScalePrefsKey, 1);
+            set => EditorPrefs.SetFloat(TimeScalePrefsKey, value);
+        }
+
+        // 再生開始時の TimeScale。止めるときにこの値へ戻す
+        private static float _timeScaleOnPlay = 1;
+
         [InitializeOnLoadMethod]
         private static void WatchPlayMode()
         {
             EditorApplication.playModeStateChanged += WarnOnPlay;
             EditorApplication.playModeStateChanged += ApplyFps;
+            EditorApplication.playModeStateChanged += ApplyTimeScale;
         }
 
         // 再生を始めたら選んだ FPS にし、止めたら上限なしに戻す。
@@ -48,6 +70,19 @@ namespace MyUtils
             if (state == PlayModeStateChange.EnteredEditMode) Application.targetFrameRate = -1;
         }
 
+        // 再生を始めたら設定した TimeScale にし、止めるときに元へ戻す。
+        // 1 のときは、ゲーム側で設定した値を上書きしないように何もしない
+        private static void ApplyTimeScale(PlayModeStateChange state)
+        {
+            if (state == PlayModeStateChange.EnteredPlayMode)
+            {
+                _timeScaleOnPlay = Time.timeScale;
+                if (!Mathf.Approximately(TimeScale, 1)) Time.timeScale = TimeScale;
+            }
+
+            if (state == PlayModeStateChange.ExitingPlayMode) Time.timeScale = _timeScaleOnPlay;
+        }
+
         private static void WarnOnPlay(PlayModeStateChange state)
         {
             if (state != PlayModeStateChange.EnteredPlayMode) return;
@@ -55,6 +90,7 @@ namespace MyUtils
             var onFlags = Enumerable.Range(1, DebugFlag.Count).Where(DebugFlag.IsOn).Select(ToLabel).ToArray();
             if (onFlags.Length > 0) Debug.LogWarning($"Debug Flag がオンです: {string.Join(", ", onFlags)}");
             if (Fps > 0) Debug.LogWarning($"Debug Flag Window で FPS の上限を {Fps} にしています");
+            if (!Mathf.Approximately(TimeScale, 1)) Debug.LogWarning($"Debug Flag Window で TimeScale を {TimeScale} にしています");
         }
 
         // メモがあれば「Flag 1 (無敵)」、なければ「Flag 1」
@@ -64,32 +100,23 @@ namespace MyUtils
             return string.IsNullOrEmpty(memo) ? $"Flag {no}" : $"Flag {no} ({memo})";
         }
 
-        // 一番左の列(上限 / No)の幅
+        // 一番左の列(倍率 / 上限 / No)の幅
         private const float FirstColumnWidth = 30;
+
+        // Unity のツールバーで一時停止されたときも、ボタンの表示を切り替える
+        private void OnEnable() => EditorApplication.pauseStateChanged += OnPauseStateChanged;
+        private void OnDisable() => EditorApplication.pauseStateChanged -= OnPauseStateChanged;
+        private void OnPauseStateChanged(PauseState state) => Repaint();
 
         private void OnGUI()
         {
             var settings = DebugFlagSettings.instance;
 
-            // FPS の上限。再生中に変えてもすぐ反映する
-            GUILayout.Label("FPS 設定", EditorStyles.boldLabel);
-            using (new EditorGUILayout.HorizontalScope())
-            {
-                GUILayout.Label("上限", GUILayout.Width(FirstColumnWidth));
-                var index = Array.IndexOf(FpsValues, Fps);
-
-                // 横幅が足りないとボタンの文字が切れるので、そのときはプルダウンにする
-                var newIndex = position.width - FirstColumnWidth >= FpsToolbarWidth()
-                    ? GUILayout.Toolbar(index, FpsLabels)
-                    : EditorGUILayout.Popup(index, FpsLabels);
-
-                if (newIndex != index)
-                {
-                    Fps = FpsValues[newIndex];
-                    if (EditorApplication.isPlaying) Application.targetFrameRate = Fps;
-                }
-            }
-
+            DrawPlayControls();
+            EditorGUILayout.Space();
+            DrawTimeScale();
+            EditorGUILayout.Space();
+            DrawFps();
             EditorGUILayout.Space();
 
             // 項目名。スクロールしても見えるように、スクロールの外に置く
@@ -121,6 +148,81 @@ namespace MyUtils
                     if (memo != settings.GetMemo(no)) settings.SetMemo(no, memo);
                 }
             }
+        }
+
+        // 一時停止と1フレーム送り。再生中だけ押せる
+        private static void DrawPlayControls()
+        {
+            GUILayout.Label("再生操作", EditorStyles.boldLabel);
+            using (new EditorGUI.DisabledScope(!EditorApplication.isPlaying))
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                // 一時停止やフレーム送りを OnGUI の途中で行うと、レイアウトが崩れてエラーになるので、
+                // OnGUI が終わってから(delayCall で)行う
+                if (GUILayout.Button(EditorApplication.isPaused ? "再開" : "一時停止"))
+                    EditorApplication.delayCall += () => EditorApplication.isPaused = !EditorApplication.isPaused;
+
+                // 押すたびに1フレームだけ進めて、一時停止のままにする
+                if (GUILayout.Button("1フレーム送り")) EditorApplication.delayCall += EditorApplication.Step;
+            }
+        }
+
+        // TimeScale。再生中に変えてもすぐ反映する
+        private static void DrawTimeScale()
+        {
+            GUILayout.Label("TimeScale 設定", EditorStyles.boldLabel);
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                GUILayout.Label("倍率", GUILayout.Width(FirstColumnWidth));
+                var scale = TimeScale;
+                var newScale = scale;
+
+                // スライダーは 0〜2。動かしたときだけ値を変える(入力欄で 2 より大きくしても戻らないように)
+                EditorGUI.BeginChangeCheck();
+                var sliderValue = GUILayout.HorizontalSlider(Mathf.Min(scale, TimeScaleSliderMax), 0, TimeScaleSliderMax);
+                if (EditorGUI.EndChangeCheck()) newScale = Mathf.Round(sliderValue * 20) / 20; // 0.05 刻み
+
+                newScale = Mathf.Clamp(EditorGUILayout.FloatField(newScale, GUILayout.Width(50)), 0, TimeScaleMax);
+                if (!Mathf.Approximately(newScale, scale)) SetTimeScale(newScale);
+            }
+
+            // よく使う値はボタンで選ぶ。今の値と同じボタンは押された状態になる
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                GUILayout.Label("", GUILayout.Width(FirstColumnWidth)); // 上の段とそろえる
+                var index = Array.FindIndex(TimeScalePresets, preset => Mathf.Approximately(preset, TimeScale));
+                var newIndex = GUILayout.Toolbar(index, TimeScalePresetLabels);
+                if (newIndex != index) SetTimeScale(TimeScalePresets[newIndex]);
+            }
+        }
+
+        // FPS の上限。再生中に変えてもすぐ反映する
+        private void DrawFps()
+        {
+            GUILayout.Label("FPS 設定", EditorStyles.boldLabel);
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                GUILayout.Label("上限", GUILayout.Width(FirstColumnWidth));
+                var index = Array.IndexOf(FpsValues, Fps);
+
+                // 横幅が足りないとボタンの文字が切れるので、そのときはプルダウンにする
+                var newIndex = position.width - FirstColumnWidth >= FpsToolbarWidth()
+                    ? GUILayout.Toolbar(index, FpsLabels)
+                    : EditorGUILayout.Popup(index, FpsLabels);
+
+                if (newIndex != index)
+                {
+                    Fps = FpsValues[newIndex];
+                    if (EditorApplication.isPlaying) Application.targetFrameRate = Fps;
+                }
+            }
+        }
+
+        // 保存して、再生中ならすぐ反映する
+        private static void SetTimeScale(float value)
+        {
+            TimeScale = value;
+            if (EditorApplication.isPlaying) Time.timeScale = value;
         }
 
         // FPS のボタンを、文字が切れずに並べるのに必要な横幅
