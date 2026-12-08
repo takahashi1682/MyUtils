@@ -12,7 +12,7 @@ namespace MyUtils
     /// フラグの横には、何に使っているかのメモを残せる。
     /// フラグがオンのまま再生を始めると、消し忘れに気づけるようにコンソールへ警告を出す。
     /// 一番上のボタンで、再生中のゲームを一時停止したり、1フレームずつ進めたりできる。
-    /// その下では、再生中の TimeScale(ゲームの速さ)を変えられる。0 / 0.5 / 1 / 1.5 / 2 はボタンでも選べる。
+    /// その下では、再生中の TimeScale(ゲームの速さ)を変えられる。0 / 0.1 / 0.5 / 1 / 1.5 / 2 / 3 はボタンでも選べる。
     /// さらにその下では、再生中の FPS の上限(10 / 30 / 60 / 144 / 上限なし)を選べる。
     /// </summary>
     public class DebugFlagWindow : EditorWindow
@@ -40,8 +40,8 @@ namespace MyUtils
         private const float TimeScaleMax = 100;
 
         // TimeScale をワンクリックで選べるボタン
-        private static readonly float[] TimeScalePresets = { 0, 0.5f, 1, 1.5f, 2 };
-        private static readonly string[] TimeScalePresetLabels = { "0", "0.5", "1", "1.5", "2" };
+        private static readonly float[] TimeScalePresets = { 0, 0.1f, 0.5f, 1, 1.5f, 2, 3 };
+        private static readonly string[] TimeScalePresetLabels = { "0", "0.1", "0.5", "1", "1.5", "2", "3" };
 
         private static string TimeScalePrefsKey => $"{Application.productName}.MyUtils.DebugFlagTimeScale";
 

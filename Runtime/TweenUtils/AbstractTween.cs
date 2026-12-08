@@ -23,7 +23,7 @@ namespace MyUtils.TweenUtils
         public Ease Ease = Ease.InSine;
         public int Loops = -1;
         public LoopType LoopType = LoopType.Yoyo;
-        [Tooltip("Update: 普通の動き。FixedUpdate: 物理(Rigidbody)と動きを合わせたいとき")]
+        [Tooltip("Update: 普通の動き。FixedUpdate: 物理(Rigidbody)と動きを合わせたいとき。UnscaledUpdate: TimeScale が0でも動かしたいとき(ポーズ画面など)")]
         public UpdateTiming UpdateTiming = UpdateTiming.Update;
         public LinkBehaviour LinkBehaviour = LinkBehaviour.PauseOnDisable;
         public bool Inverted;

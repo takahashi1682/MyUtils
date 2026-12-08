@@ -111,7 +111,7 @@ namespace MyUtils.TweenUtils
             return this;
         }
 
-        /// <summary>Update と FixedUpdate のどちらのタイミングで進めるか</summary>
+        /// <summary>どのタイミングで進めるか。UnscaledUpdate なら TimeScale が0でも動く</summary>
         public Tween SetUpdate(UpdateTiming timing)
         {
             _updateTiming = timing;
@@ -235,8 +235,13 @@ namespace MyUtils.TweenUtils
         private PlayerLoopTiming LoopTiming =>
             _updateTiming == UpdateTiming.FixedUpdate ? PlayerLoopTiming.FixedUpdate : PlayerLoopTiming.Update;
 
-        private float DeltaTime =>
-            _updateTiming == UpdateTiming.FixedUpdate ? Time.fixedDeltaTime : Time.deltaTime;
+        private float DeltaTime => _updateTiming switch
+        {
+            UpdateTiming.FixedUpdate => Time.fixedDeltaTime,
+            // 読み込みなどで1フレームが長くなったときに一気に進まないよう、deltaTime と同じ上限をつける
+            UpdateTiming.UnscaledUpdate => Mathf.Min(Time.unscaledDeltaTime, Time.maximumDeltaTime),
+            _ => Time.deltaTime
+        };
 
         private async UniTaskVoid RunLoopAsync(CancellationToken token)
         {
