@@ -149,7 +149,7 @@ MyUtils/
 - `AnimatorUtils`: `AnimatorStateObserver`(Animatorの状態遷移をR3で購読) / `AnimatorBinder` / `AnimatorExtensions`(UniTaskベースの再生待機) — Samples 31
 - `SpriteAnimation`系: `AbstractAnimation<T>`(Time.timeScale非依存の`AnimatorUpdateMode`対応) / `SpriteAnimation` / `ImageAnimation` — Samples 32
 - `FadeScreen`: `FadeScreenManager` / `FadeSetting`(画面フェード)、`SplashController` — Samples 33 / 62
-- `Movement`: `MaterialOffsetMover` / `SpriteScroller` / `ObjectMover` / `ObjectRotator` / `DelayTrack`、`ParticleSystemSimulator` / `GradientImage` 等の小物演出系 — Samples 90
+- `Movement`: `MaterialOffsetMover` / `SpriteScroller`(並べた背景をループさせる。`TrackingTarget`にカメラを設定すると、移動量に合わせて動く視差スクロールになる) / `ObjectMover` / `ObjectRotator` / `DelayTrack`、`ParticleSystemSimulator` / `GradientImage` 等の小物演出系 — Samples 90
 
 ### ゲームシステム
 - `Parameter`系: `AbstractIntParameter` / `AbstractFloatParameter` / `AbstractLongParameter` / `FlagsParameterBase` / `ParameterManager`、および `Parameter.Basic` の `Health` / `Level` / `Exp` — Samples 40
