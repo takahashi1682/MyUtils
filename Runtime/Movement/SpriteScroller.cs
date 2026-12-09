@@ -1,4 +1,5 @@
 using System.Linq;
+using MyUtils.TweenUtils;
 using UnityEngine;
 
 namespace MyUtils.Movement
@@ -17,6 +18,8 @@ namespace MyUtils.Movement
     public class SpriteScroller : MonoBehaviour
     {
         [SerializeField] private Renderer[] _renderers;
+        [Tooltip("動かすタイミング。対象(カメラなど)が動くタイミングに合わせる。ずれていると背景が揺れて見える")]
+        [SerializeField] private UpdateTiming _updateTiming = UpdateTiming.Update;
 
         [Header("自動スクロール(TrackingTarget だけで動かすなら ScrollSpeed を0にする)")]
         [SerializeField] private float _scrollSpeed = 1.0f;
@@ -47,9 +50,21 @@ namespace MyUtils.Movement
             if (_trackingTarget != null) _lastTargetPosition = _trackingTarget.position;
         }
 
+        // Update のときも、カメラが動いたあとになるように LateUpdate で動かす
         private void LateUpdate()
         {
-            _scroll += (Vector2)_scrollDirection * (_scrollSpeed * Time.deltaTime);
+            if (_updateTiming == UpdateTiming.Update) Scroll(Time.deltaTime);
+            if (_updateTiming == UpdateTiming.UnscaledUpdate) Scroll(Mathf.Min(Time.unscaledDeltaTime, Time.maximumDeltaTime));
+        }
+
+        private void FixedUpdate()
+        {
+            if (_updateTiming == UpdateTiming.FixedUpdate) Scroll(Time.fixedDeltaTime);
+        }
+
+        private void Scroll(float deltaTime)
+        {
+            _scroll += (Vector2)_scrollDirection * (_scrollSpeed * deltaTime);
 
             if (_trackingTarget != null)
             {
