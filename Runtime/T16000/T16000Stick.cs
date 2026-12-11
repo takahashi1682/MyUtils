@@ -3,7 +3,7 @@ using R3;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace MyUtils.T160000
+namespace MyUtils.T16000
 {
     /// <summary>
     /// Thrustmaster T.16000M 1本分の入力。すべての入力を Subscribe できる。

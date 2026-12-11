@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace MyUtils.T160000
+namespace MyUtils.T16000
 {
     /// <summary>
     /// Thrustmaster T.16000M を左右2本で使うときの、すべての入力を読み取るクラス。

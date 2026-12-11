@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 using UnityEngine.InputSystem.Utilities;
 
-namespace MyUtils.T160000
+namespace MyUtils.T16000
 {
     /// <summary>
     /// T.16000M の底にある左右スイッチ(L / R)を読んで、スティックに leftHand / rightHand を割り当てる。
