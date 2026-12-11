@@ -19,8 +19,8 @@ namespace MyUtils
     {
         private Vector2 _scroll;
 
-        [MenuItem("Window/MyUtils/Debug Flag Window")]
-        private static void Open() => GetWindow<DebugFlagWindow>("Debug Flag");
+        [MenuItem("Window/MyUtils/Debug")]
+        private static void Open() => GetWindow<DebugFlagWindow>("Debug");
 
         // FPS の選択肢。-1 は上限なし(Unity の初期値)
         private static readonly int[] FpsValues = { 10, 30, 60, 144, -1 };
@@ -89,8 +89,8 @@ namespace MyUtils
 
             var onFlags = Enumerable.Range(1, DebugFlag.Count).Where(DebugFlag.IsOn).Select(ToLabel).ToArray();
             if (onFlags.Length > 0) Debug.LogWarning($"Debug Flag がオンです: {string.Join(", ", onFlags)}");
-            if (Fps > 0) Debug.LogWarning($"Debug Flag Window で FPS の上限を {Fps} にしています");
-            if (!Mathf.Approximately(TimeScale, 1)) Debug.LogWarning($"Debug Flag Window で TimeScale を {TimeScale} にしています");
+            if (Fps > 0) Debug.LogWarning($"Debug ウィンドウで FPS の上限を {Fps} にしています");
+            if (!Mathf.Approximately(TimeScale, 1)) Debug.LogWarning($"Debug ウィンドウで TimeScale を {TimeScale} にしています");
         }
 
         // メモがあれば「Flag 1 (無敵)」、なければ「Flag 1」

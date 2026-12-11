@@ -5,7 +5,7 @@ using UnityEngine;
 namespace MyUtils.Misc
 {
     /// <summary>
-    /// エディタのウィンドウ(Window/MyUtils/Debug Flag Window)で切り替える、30個のデバッグフラグ。
+    /// エディタのウィンドウ(Window/MyUtils/Debug)で切り替える、30個のデバッグフラグ。
     /// スクリプトからは if (DebugFlag.IsOn(1)) の1行で使う(番号は1〜30)。ビルドでは常に false になる。
     /// </summary>
     public static class DebugFlag
