@@ -125,6 +125,7 @@ MyUtils/
 ### 入力・カーソル
 - `InputTrigger`系: `AbstractKeyInputTrigger` / `AbstractActionInputTrigger` / `UnityEventOnKeyTrigger` / `UnityEventOnActionTrigger`(キー・アクション入力をUnityEventに変換) — Samples 01 / 02
 - `T16000`: `T16000HandAssigner`(Thrustmaster T.16000M の底の左右スイッチを読み、`leftHand` / `rightHand` を割り当てる。プロジェクトに入れておくだけで動く) / `T16000InputReader` / `T16000Stick`(左右2本のスティック・ハット・ひねり・スライダー・ボタン16個をR3でSubscribeできる) — Samples 04
+- `GamepadRumble`: `GamepadRumbler`(ゲームパッドの振動。`Play(左, 右, 秒数)` で決まった長さ、`Play(RumbleStep, ...)` でパターン、`SetMotorSpeeds(左, 右)` で止めるまで振動させる。最後に触ったゲームパッドに切り替わると前のゲームパッドは止め、コンポーネントが無効になるとすべての振動を止める) / `RumbleStep`(左右の強さと秒数。Inspectorで並べられる) — Samples 05
 - `Cursor`: `CursorTexture` / `CursorSetting`(カスタムカーソル表示) — Samples 03
 - `MouseToWorldRaycaster` / `LookAtMouseCursor`(マウス位置のワールド座標変換と追従) — Samples 10
 
