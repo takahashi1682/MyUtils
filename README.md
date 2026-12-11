@@ -146,7 +146,7 @@ MyUtils/
 ### 演出・アニメーション
 - `OnSelectBehaviour`系: `ColorOnSelect` / `ImageOnSelect` / `MoveOnSelect` / `ScaleOnSelect` / `PunchScaleOnSelect` / `PlaySEOnSelect`(選択時演出) — Samples 30
 - `TweenUtils`系: `TweenLocalMove` / `TweenScale` / `TweenJump` / `TweenFadeGraphic` / `TweenFadeSprite` / `TweenImageAmount` / `TweenShake`、`Ease` / `LoopType` / `UpdateTiming`(`Update` / `FixedUpdate` / `UnscaledUpdate`。`UnscaledUpdate` なら TimeScale が0でも動く) — Samples 30
-- `AnimatorUtils`: `AnimatorStateObserver`(Animatorの状態遷移をR3で購読) / `AnimatorBinder` / `AnimatorExtensions`(UniTaskベースの再生待機) — Samples 31
+- `AnimatorUtils`: `AnimatorStateObserver`(Animatorの状態遷移をR3で購読) / `AnimatorBinder` / `AnimatorExtensions`(UniTaskベースの再生待機) — Samples 31、`ParticleAnimationPlayer`(アニメーションで`PlayTime`にキーを打ってParticleを再生する。Playしていなくても、Animationウィンドウのプレビューで確認できる) — Samples 34
 - `SpriteAnimation`系: `AbstractAnimation<T>`(Time.timeScale非依存の`AnimatorUpdateMode`対応) / `SpriteAnimation` / `ImageAnimation` — Samples 32
 - `FadeScreen`: `FadeScreenManager` / `FadeSetting`(画面フェード)、`SplashController` — Samples 33 / 62
 - `Movement`: `MaterialOffsetMover` / `SpriteScroller`(並べた背景をループさせる。`TrackingTarget`にカメラを設定すると、移動量に合わせて動く視差スクロールになる) / `ObjectMover` / `ObjectRotator` / `DelayTrack`、`ParticleSystemSimulator` / `GradientImage` 等の小物演出系 — Samples 90
