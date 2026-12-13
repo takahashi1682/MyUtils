@@ -22,30 +22,32 @@ namespace MyUtils.OnSelectBehaviour
             _defaultPosition = _moveTarget.transform.localPosition;
         }
 
-        protected override void SelectedAction()
-        {
-            // 既存のアニメーションを停止
-            if (_moveCoroutine != null)
-            {
-                StopCoroutine(_moveCoroutine);
-            }
-
-            _moveCoroutine = StartCoroutine(MoveToPosition(_selectedPosition, _duration));
-        }
+        protected override void SelectedAction() => MoveTo(_selectedPosition);
 
         protected override void SubmitAction()
         {
         }
 
-        protected override void DeselectAction()
+        protected override void DeselectAction() => MoveTo(_defaultPosition);
+
+        private void MoveTo(Vector3 targetPosition)
         {
             // 既存のアニメーションを停止
             if (_moveCoroutine != null)
             {
                 StopCoroutine(_moveCoroutine);
+                _moveCoroutine = null;
             }
 
-            _moveCoroutine = StartCoroutine(MoveToPosition(_defaultPosition, _duration));
+            // 選択されたまま非表示になったときは、コルーチンを始められない。
+            // 次に表示したときにずれたままにならないよう、すぐに移動先へ置く
+            if (!gameObject.activeInHierarchy)
+            {
+                _moveTarget.transform.localPosition = targetPosition;
+                return;
+            }
+
+            _moveCoroutine = StartCoroutine(MoveToPosition(targetPosition, _duration));
         }
 
         private IEnumerator MoveToPosition(Vector3 targetPosition, float duration)
