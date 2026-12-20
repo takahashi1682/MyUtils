@@ -41,5 +41,26 @@ namespace MyUtils.PopupWindow
          
             return winIndex;
         }
+
+        /// <summary>Shows a message that can only be closed (only the first button is visible).</summary>
+        public virtual async UniTask ShowMessagePanel(string message, CancellationToken ct = default)
+        {
+            if (_isShowing)
+            {
+                Debug.LogError("PopupPanel is already showing. Please wait until the current popup is closed.");
+                return;
+            }
+
+            foreach (var button in _buttons.Skip(1)) button.gameObject.SetActive(false);
+            try
+            {
+                await ShowPopupPanel(message, ct);
+            }
+            finally
+            {
+                foreach (var button in _buttons.Skip(1))
+                    if (button != null) button.gameObject.SetActive(true);
+            }
+        }
     }
 }
