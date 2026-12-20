@@ -12,6 +12,7 @@ namespace MyUtils.JsonUtils
     public static class PersistentDataTextFileHandler
     {
         private static readonly Encoding FileEncoding = Encoding.UTF8;
+        private const string TempExtension = ".tmp"; // 書き込み中のファイルに付ける拡張子
 
         /// <summary>
         /// アプリケーションの永続データパスとファイル名を結合し、フルパスを返します。
@@ -23,15 +24,26 @@ namespace MyUtils.JsonUtils
 
         /// <summary>
         /// 指定されたファイル名でテキストデータを保存します。
+        /// 一時ファイルに書き終えてから入れ替えるため、書き込み中に落ちても、前のデータは壊れません。
         /// </summary>
         /// <param name="fileName">保存するファイル名</param>
         /// <param name="textData">保存するテキストデータ</param>
         public static void SaveText(string fileName, string textData)
         {
             string filePath = GetFilePath(fileName);
+            string tempPath = filePath + TempExtension;
             try
             {
-                File.WriteAllText(filePath, textData, FileEncoding);
+                using (var stream = new FileStream(tempPath, FileMode.Create, FileAccess.Write))
+                using (var writer = new StreamWriter(stream, FileEncoding))
+                {
+                    writer.Write(textData);
+                    writer.Flush();
+                    stream.Flush(true); // 入れ替える前に、ディスクまで書き終える
+                }
+
+                if (File.Exists(filePath)) File.Replace(tempPath, filePath, null);
+                else File.Move(tempPath, filePath);
             }
             catch (Exception e)
             {
