@@ -12,6 +12,9 @@ namespace MyUtils.FadeScreen
     {
         private const int SortingOrder = 9999;
 
+        // 1コマで進める時間の上限(秒)。シーンを切り替えた直後の重いコマで、フェードが一気に終わらないようにする
+        private const float MaxStep = 0.05f;
+
         private static FadeScreenManager _instance;
         private static FadeScreenManager Instance => _instance ??= new FadeScreenManager();
 
@@ -95,17 +98,16 @@ namespace MyUtils.FadeScreen
             if (_fadePanel == null) return;
 
             _fadePanel.color = setting.Color;
-            var startTime = Time.realtimeSinceStartup;
             var duration = Mathf.Max(0.01f, setting.Duration); // 最低0.01秒
 
-            while (!_cts.IsCancellationRequested && Time.realtimeSinceStartup - startTime < duration)
-            {
-                var elapsed = Time.realtimeSinceStartup - startTime;
-                var t = Mathf.Clamp01(elapsed / duration);
-                var alpha = Mathf.Lerp(from, to, t);
-                SetAlpha(alpha);
+            var elapsed = 0f;
 
-                await UniTask.Delay(10, DelayType.Realtime, cancellationToken: _cts.Token);
+            while (!_cts.IsCancellationRequested && elapsed < duration)
+            {
+                SetAlpha(Mathf.Lerp(from, to, elapsed / duration));
+
+                await UniTask.Yield(PlayerLoopTiming.Update, _cts.Token);
+                elapsed += Mathf.Min(Time.unscaledDeltaTime, MaxStep);
             }
 
             SetAlpha(to);
