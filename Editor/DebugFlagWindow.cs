@@ -14,7 +14,6 @@ namespace MyUtils
     /// ウィンドウの上の方には、次の設定を順に並べる。
     /// ・FPS: 再生中の上限(10 / 30 / 60 / 144 / 上限なし)
     /// ・TimeScale: 再生中のゲームの速さ。ボタン(0 / 0.1 / 0.5 / 1 / 1.5 / 2 / 3)か入力欄で変える
-    /// ・再生操作: 一時停止と、1フレーム送り
     /// ・Play Mode: 再生を始めるときのリロードのしかた(PlayModeReloadSection)
     /// </summary>
     public class DebugFlagWindow : EditorWindow
@@ -104,11 +103,6 @@ namespace MyUtils
         // 一番左の列(倍率 / 上限 / No)の幅
         private const float FirstColumnWidth = 30;
 
-        // Unity のツールバーで一時停止されたときも、ボタンの表示を切り替える
-        private void OnEnable() => EditorApplication.pauseStateChanged += OnPauseStateChanged;
-        private void OnDisable() => EditorApplication.pauseStateChanged -= OnPauseStateChanged;
-        private void OnPauseStateChanged(PauseState state) => Repaint();
-
         private void OnGUI()
         {
             var settings = DebugFlagSettings.instance;
@@ -120,8 +114,6 @@ namespace MyUtils
             DrawFps();
             EditorGUILayout.Space();
             DrawTimeScale();
-            EditorGUILayout.Space();
-            DrawPlayControls();
             EditorGUILayout.Space();
             PlayModeReloadSection.Draw(FirstColumnWidth);
             EditorGUILayout.Space();
@@ -190,23 +182,6 @@ namespace MyUtils
 
                 var newScale = Mathf.Clamp(EditorGUILayout.FloatField(TimeScale, GUILayout.Width(50)), 0, TimeScaleMax);
                 if (!Mathf.Approximately(newScale, TimeScale)) SetTimeScale(newScale);
-            }
-        }
-
-        // 一時停止と1フレーム送り。再生中だけ押せる
-        private static void DrawPlayControls()
-        {
-            GUILayout.Label("再生操作", EditorStyles.boldLabel);
-            using (new EditorGUI.DisabledScope(!EditorApplication.isPlaying))
-            using (new EditorGUILayout.HorizontalScope())
-            {
-                // 一時停止やフレーム送りを OnGUI の途中で行うと、レイアウトが崩れてエラーになるので、
-                // OnGUI が終わってから(delayCall で)行う
-                if (GUILayout.Button(EditorApplication.isPaused ? "再開" : "一時停止"))
-                    EditorApplication.delayCall += () => EditorApplication.isPaused = !EditorApplication.isPaused;
-
-                // 押すたびに1フレームだけ進めて、一時停止のままにする
-                if (GUILayout.Button("1フレーム送り")) EditorApplication.delayCall += EditorApplication.Step;
             }
         }
 
