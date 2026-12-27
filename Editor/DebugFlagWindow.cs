@@ -13,7 +13,7 @@ namespace MyUtils
     /// フラグがオンのまま再生を始めると、消し忘れに気づけるようにコンソールへ警告を出す。
     /// 一番上のボタンで、再生中のゲームを一時停止したり、1フレームずつ進めたりできる。
     /// その下では、再生中の TimeScale(ゲームの速さ)を変えられる。0 / 0.1 / 0.5 / 1 / 1.5 / 2 / 3 はボタンでも選べる。
-    /// さらにその下では、再生中の FPS の上限(10 / 30 / 60 / 144 / 上限なし)を選べる。
+    /// さらにその下では、再生中の FPS の上限(10 / 30 / 60 / 144 / 上限なし)と、再生を始めるときのリロードのしかた(PlayModeReloadSection)を選べる。
     /// </summary>
     public class DebugFlagWindow : EditorWindow
     {
@@ -35,8 +35,7 @@ namespace MyUtils
             set => EditorPrefs.SetInt(FpsPrefsKey, value);
         }
 
-        // TimeScale。スライダーは 0〜2 で、それより大きい値は入力欄で入れる(Unity の上限は 100)
-        private const float TimeScaleSliderMax = 2;
+        // TimeScale。ボタンにない値は入力欄で入れる(Unity の上限は 100)
         private const float TimeScaleMax = 100;
 
         // TimeScale をワンクリックで選べるボタン
@@ -112,24 +111,26 @@ namespace MyUtils
         {
             var settings = DebugFlagSettings.instance;
 
+            // ウィンドウが小さくても全部の項目を見られるようにスクロールさせる
+            using var scroll = new EditorGUILayout.ScrollViewScope(_scroll);
+            _scroll = scroll.scrollPosition;
+
             DrawPlayControls();
             EditorGUILayout.Space();
             DrawTimeScale();
             EditorGUILayout.Space();
             DrawFps();
             EditorGUILayout.Space();
+            PlayModeReloadSection.Draw();
+            EditorGUILayout.Space();
 
-            // 項目名。スクロールしても見えるように、スクロールの外に置く
+            // フラグの項目名
             using (new EditorGUILayout.HorizontalScope())
             {
                 GUILayout.Label("No", EditorStyles.boldLabel, GUILayout.Width(FirstColumnWidth));
                 GUILayout.Label("ON", EditorStyles.boldLabel, GUILayout.Width(50));
                 GUILayout.Label("メモ", EditorStyles.boldLabel);
             }
-
-            // ウィンドウが小さくても全部のフラグを見られるようにスクロールさせる
-            using var scroll = new EditorGUILayout.ScrollViewScope(_scroll);
-            _scroll = scroll.scrollPosition;
 
             for (var no = 1; no <= DebugFlag.Count; no++)
             {
@@ -174,25 +175,14 @@ namespace MyUtils
             using (new EditorGUILayout.HorizontalScope())
             {
                 GUILayout.Label("倍率", GUILayout.Width(FirstColumnWidth));
-                var scale = TimeScale;
-                var newScale = scale;
 
-                // スライダーは 0〜2。動かしたときだけ値を変える(入力欄で 2 より大きくしても戻らないように)
-                EditorGUI.BeginChangeCheck();
-                var sliderValue = GUILayout.HorizontalSlider(Mathf.Min(scale, TimeScaleSliderMax), 0, TimeScaleSliderMax);
-                if (EditorGUI.EndChangeCheck()) newScale = Mathf.Round(sliderValue * 20) / 20; // 0.05 刻み
-
-                newScale = Mathf.Clamp(EditorGUILayout.FloatField(newScale, GUILayout.Width(50)), 0, TimeScaleMax);
-                if (!Mathf.Approximately(newScale, scale)) SetTimeScale(newScale);
-            }
-
-            // よく使う値はボタンで選ぶ。今の値と同じボタンは押された状態になる
-            using (new EditorGUILayout.HorizontalScope())
-            {
-                GUILayout.Label("", GUILayout.Width(FirstColumnWidth)); // 上の段とそろえる
+                // よく使う値はボタンで選ぶ。今の値と同じボタンは押された状態になる
                 var index = Array.FindIndex(TimeScalePresets, preset => Mathf.Approximately(preset, TimeScale));
                 var newIndex = GUILayout.Toolbar(index, TimeScalePresetLabels);
                 if (newIndex != index) SetTimeScale(TimeScalePresets[newIndex]);
+
+                var newScale = Mathf.Clamp(EditorGUILayout.FloatField(TimeScale, GUILayout.Width(50)), 0, TimeScaleMax);
+                if (!Mathf.Approximately(newScale, TimeScale)) SetTimeScale(newScale);
             }
         }
 

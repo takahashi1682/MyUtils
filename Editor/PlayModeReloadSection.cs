@@ -5,10 +5,11 @@ using UnityEngine;
 namespace MyUtils
 {
     /// <summary>
+    /// Debug ウィンドウ(DebugFlagWindow)の「Play Mode 設定」。
     /// Project Settings > Editor > Enter Play Mode Settings の「When entering Play Mode」をワンクリックで切り替える。
     /// Unity 6.6からはチェックボックス(Enter Play Mode Options)が廃止され、4択のドロップダウンに統一されたため、それに合わせた表記にしている。
     /// </summary>
-    public class PlayModeOptimizer : EditorWindow
+    public static class PlayModeReloadSection
     {
         private static readonly (string Label, string Description, EnterPlayModeOptions Options)[] Modes =
         {
@@ -19,23 +20,16 @@ namespace MyUtils
                 EnterPlayModeOptions.DisableDomainReload | EnterPlayModeOptions.DisableSceneReload),
         };
 
-        private Vector2 _scrollPos;
-
-        [MenuItem("Window/MyUtils/Play Mode Optimizer")]
-        public static void ShowWindow() => GetWindow<PlayModeOptimizer>("PlayMode Optimizer");
-
         // 旧仕様でEnter Play Mode Optionsが無効のままのプロジェクトは、毎回両方リロードされる扱いになる
         private static EnterPlayModeOptions CurrentOptions =>
             EditorSettings.enterPlayModeOptionsEnabled
                 ? EditorSettings.enterPlayModeOptions & (EnterPlayModeOptions.DisableDomainReload | EnterPlayModeOptions.DisableSceneReload)
                 : EnterPlayModeOptions.None;
 
-        private void OnGUI()
+        /// <summary>選択肢と、今の設定の説明を描く(OnGUI の中で呼ぶ)</summary>
+        public static void Draw()
         {
-            _scrollPos = GUILayout.BeginScrollView(_scrollPos);
-
-            GUILayout.Label("When entering Play Mode", EditorStyles.boldLabel);
-            EditorGUILayout.Space();
+            GUILayout.Label("Play Mode 設定(When entering Play Mode)", EditorStyles.boldLabel);
 
             var current = CurrentOptions;
             foreach (var mode in Modes)
@@ -43,10 +37,7 @@ namespace MyUtils
                 DrawModeRow(mode.Label, mode.Description, mode.Options == current, mode.Options);
             }
 
-            EditorGUILayout.Space(20);
             DrawHelpBox(current);
-
-            GUILayout.EndScrollView();
         }
 
         private static void DrawModeRow(string label, string description, bool isSelected, EnterPlayModeOptions options)
