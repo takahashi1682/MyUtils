@@ -11,9 +11,11 @@ namespace MyUtils
     /// DebugFlag の30個のフラグを切り替えるウィンドウ。再生中でも切り替えられる。
     /// フラグの横には、何に使っているかのメモを残せる。
     /// フラグがオンのまま再生を始めると、消し忘れに気づけるようにコンソールへ警告を出す。
-    /// 一番上のボタンで、再生中のゲームを一時停止したり、1フレームずつ進めたりできる。
-    /// その下では、再生中の TimeScale(ゲームの速さ)を変えられる。0 / 0.1 / 0.5 / 1 / 1.5 / 2 / 3 はボタンでも選べる。
-    /// さらにその下では、再生中の FPS の上限(10 / 30 / 60 / 144 / 上限なし)と、再生を始めるときのリロードのしかた(PlayModeReloadSection)を選べる。
+    /// ウィンドウの上の方には、次の設定を順に並べる。
+    /// ・FPS: 再生中の上限(10 / 30 / 60 / 144 / 上限なし)
+    /// ・TimeScale: 再生中のゲームの速さ。ボタン(0 / 0.1 / 0.5 / 1 / 1.5 / 2 / 3)か入力欄で変える
+    /// ・再生操作: 一時停止と、1フレーム送り
+    /// ・Play Mode: 再生を始めるときのリロードのしかた(PlayModeReloadSection)
     /// </summary>
     public class DebugFlagWindow : EditorWindow
     {
@@ -115,13 +117,13 @@ namespace MyUtils
             using var scroll = new EditorGUILayout.ScrollViewScope(_scroll);
             _scroll = scroll.scrollPosition;
 
-            DrawPlayControls();
+            DrawFps();
             EditorGUILayout.Space();
             DrawTimeScale();
             EditorGUILayout.Space();
-            DrawFps();
+            DrawPlayControls();
             EditorGUILayout.Space();
-            PlayModeReloadSection.Draw();
+            PlayModeReloadSection.Draw(FirstColumnWidth);
             EditorGUILayout.Space();
 
             // フラグの項目名
@@ -151,20 +153,25 @@ namespace MyUtils
             }
         }
 
-        // 一時停止と1フレーム送り。再生中だけ押せる
-        private static void DrawPlayControls()
+        // FPS の上限。再生中に変えてもすぐ反映する
+        private void DrawFps()
         {
-            GUILayout.Label("再生操作", EditorStyles.boldLabel);
-            using (new EditorGUI.DisabledScope(!EditorApplication.isPlaying))
+            GUILayout.Label("FPS 設定", EditorStyles.boldLabel);
             using (new EditorGUILayout.HorizontalScope())
             {
-                // 一時停止やフレーム送りを OnGUI の途中で行うと、レイアウトが崩れてエラーになるので、
-                // OnGUI が終わってから(delayCall で)行う
-                if (GUILayout.Button(EditorApplication.isPaused ? "再開" : "一時停止"))
-                    EditorApplication.delayCall += () => EditorApplication.isPaused = !EditorApplication.isPaused;
+                GUILayout.Label("上限", GUILayout.Width(FirstColumnWidth));
+                var index = Array.IndexOf(FpsValues, Fps);
 
-                // 押すたびに1フレームだけ進めて、一時停止のままにする
-                if (GUILayout.Button("1フレーム送り")) EditorApplication.delayCall += EditorApplication.Step;
+                // 横幅が足りないとボタンの文字が切れるので、そのときはプルダウンにする
+                var newIndex = position.width - FirstColumnWidth >= FpsToolbarWidth()
+                    ? GUILayout.Toolbar(index, FpsLabels)
+                    : EditorGUILayout.Popup(index, FpsLabels);
+
+                if (newIndex != index)
+                {
+                    Fps = FpsValues[newIndex];
+                    if (EditorApplication.isPlaying) Application.targetFrameRate = Fps;
+                }
             }
         }
 
@@ -186,25 +193,20 @@ namespace MyUtils
             }
         }
 
-        // FPS の上限。再生中に変えてもすぐ反映する
-        private void DrawFps()
+        // 一時停止と1フレーム送り。再生中だけ押せる
+        private static void DrawPlayControls()
         {
-            GUILayout.Label("FPS 設定", EditorStyles.boldLabel);
+            GUILayout.Label("再生操作", EditorStyles.boldLabel);
+            using (new EditorGUI.DisabledScope(!EditorApplication.isPlaying))
             using (new EditorGUILayout.HorizontalScope())
             {
-                GUILayout.Label("上限", GUILayout.Width(FirstColumnWidth));
-                var index = Array.IndexOf(FpsValues, Fps);
+                // 一時停止やフレーム送りを OnGUI の途中で行うと、レイアウトが崩れてエラーになるので、
+                // OnGUI が終わってから(delayCall で)行う
+                if (GUILayout.Button(EditorApplication.isPaused ? "再開" : "一時停止"))
+                    EditorApplication.delayCall += () => EditorApplication.isPaused = !EditorApplication.isPaused;
 
-                // 横幅が足りないとボタンの文字が切れるので、そのときはプルダウンにする
-                var newIndex = position.width - FirstColumnWidth >= FpsToolbarWidth()
-                    ? GUILayout.Toolbar(index, FpsLabels)
-                    : EditorGUILayout.Popup(index, FpsLabels);
-
-                if (newIndex != index)
-                {
-                    Fps = FpsValues[newIndex];
-                    if (EditorApplication.isPlaying) Application.targetFrameRate = Fps;
-                }
+                // 押すたびに1フレームだけ進めて、一時停止のままにする
+                if (GUILayout.Button("1フレーム送り")) EditorApplication.delayCall += EditorApplication.Step;
             }
         }
 
