@@ -6,7 +6,7 @@ namespace MyUtils.TweenUtils
     public interface IDoTween
     {
         public Tween TweenInstance { get; }
-        public void Reset();
+        public void ResetTween();
         public void Play();
         public void PlayBackwards();
         public void Pause();
@@ -71,7 +71,11 @@ namespace MyUtils.TweenUtils
                 })
                 .Pause();
 
-        public void Reset()
+        /// <summary>
+        /// Tweenを作り直し、開始時の状態で止めます。
+        /// (名前を Reset にすると、コンポーネントを付けたときにUnityが自動で呼び、準備の前に動いてエラーになる)
+        /// </summary>
+        public void ResetTween()
         {
             InitializeTween();
             Pause();
