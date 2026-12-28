@@ -11,7 +11,7 @@ using UnityEngine.InputSystem;
 namespace MyUtils.TalkUtils
 {
     /// <summary>
-    /// 会話の進行管理。表示や音声は購読側(<see cref="TalkLineViewer"/> / <see cref="TalkLineVoice"/>)が担当する。
+    /// 会話の進行管理。表示や音声などは購読側(<see cref="TalkLineViewer"/> / <see cref="TalkLineVoice"/> / <see cref="TalkLineCommand"/>)が担当する。
     /// セリフ送りの入力は InputActionReference で設定する(未設定なら左クリック)。
     /// 会話の呼び出しは <see cref="Talk(string)"/> で行い、重なった場合の動作は <see cref="ETalkOverlapMode"/> で選ぶ。
     /// </summary>
@@ -247,7 +247,7 @@ namespace MyUtils.TalkUtils
         // 文字数に応じた自動送りまでの時間(ボイスがあればその長さも考慮する)
         private float GetAutoEndDelay(TalkLine talkLine)
         {
-            float delay = talkLine.Text.Length * OneCharInterval + _nextLineInterval;
+            float delay = TalkLineCommand.RemoveCommands(talkLine.Text).Length * OneCharInterval + _nextLineInterval;
 
             if (talkLine.Voice != null)
             {
