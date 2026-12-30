@@ -138,7 +138,7 @@ MyUtils/
 - `UIPrefsBinder`系: `SliderPrefsBinder` / `TogglePrefsBinder` / `DropdownPrefsBinder` / `InputFieldPrefsBinder`(UIとPlayerPrefsの自動バインド) — Samples 21
 - `CustomScrollView<T>` / `CustomScrollViewItem`(ファン型など自由レイアウトのスクロールリスト) — Samples 22
 - `ObjectGroup` / `ObjectGroupSwitcher`(オブジェクト群のタブ切り替え表示) — Samples 23
-- `ApplicationUtils`: `FullScreenToggle` / `QuitGameButton` / `ResolutionSelect` / `ResolutionApplier` — Samples 24
+- `ApplicationUtils`: `FullScreenToggle` / `QuitGameButton` / `ResolutionSelect` / `ResolutionApplier` / `FrameRateSelect` / `FrameRateInitializer` / `FrameRateApplier` — Samples 24
 - `PopupWindow`: `PopupPanel` — Samples 25
 - `AbstractList` / `AbstractListItem`(テンプレートInstantiateによる動的リスト) — Samples 26
 - `UIBinder`系: `FloatBinder` / `IntBinder` / `StringBinder` / `SliderBinder` / `FloatAnimatedBinder` / `GaugeBinder` / `MemoryGaugeBinder` / `RateToTextBinder` / `RateToGradientBinder` / `ViewSwitchBinder` 等の値⇔UIバインダー群 — Samples 27
