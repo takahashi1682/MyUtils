@@ -1,6 +1,7 @@
 using MyUtils.JsonUtils;
 using MyUtils.Misc;
 using R3;
+using System.Threading.Tasks;
 using UnityEngine;
 
 namespace MyUtils.DataStore
@@ -90,6 +91,18 @@ namespace MyUtils.DataStore
 
             EncryptedJsonFileHandler<TType>.SaveData(Current.Value, fileName, _isEncrypt, _aesKey);
             if (ShowDebugInfo) Debug.Log($"データの保存に成功しました: {fileName}");
+        }
+
+        /// <summary>メインスレッドを止めずに保存する(呼んだ瞬間の内容を保存する。待たなくてもよい)</summary>
+        public Task SaveDataAsync(int slotNumber = 0)
+        {
+            if (Override != null)
+            {
+                if (ShowDebugInfo) Debug.Log($"{Override.name} が設定されているため、データの保存をスキップしました。");
+                return Task.CompletedTask;
+            }
+
+            return EncryptedJsonFileHandler<TType>.SaveDataAsync(Current.Value, $"{slotNumber}_{FileName}", _isEncrypt, _aesKey);
         }
     }
 }

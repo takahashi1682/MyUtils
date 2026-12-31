@@ -13,6 +13,7 @@ namespace MyUtils.JsonUtils
     {
         private static readonly Encoding FileEncoding = Encoding.UTF8;
         private const string TempExtension = ".tmp"; // 書き込み中のファイルに付ける拡張子
+        private static string _directory; // persistentDataPath はメインスレッドでしか読めないので、覚えておく
 
         /// <summary>
         /// アプリケーションの永続データパスとファイル名を結合し、フルパスを返します。
@@ -20,7 +21,7 @@ namespace MyUtils.JsonUtils
         /// <param name="fileName">ファイル名（例: "settings.json"）</param>
         /// <returns>永続データパスを含むフルパス</returns>
         public static string GetFilePath(string fileName)
-            => Path.Combine(Application.persistentDataPath, fileName);
+            => Path.Combine(_directory ??= Application.persistentDataPath, fileName);
 
         /// <summary>
         /// 指定されたファイル名でテキストデータを保存します。
@@ -30,7 +31,13 @@ namespace MyUtils.JsonUtils
         /// <param name="textData">保存するテキストデータ</param>
         public static void SaveText(string fileName, string textData)
         {
-            string filePath = GetFilePath(fileName);
+            BackgroundFileWriter.Flush(); // あとから頼んだこの内容が、前の書き込みで上書きされないようにする
+            WriteText(GetFilePath(fileName), textData);
+        }
+
+        // ファイルに書く。BackgroundFileWriter(別のスレッド)からも呼ぶので、Unity の機能は使わない
+        internal static void WriteText(string filePath, string textData)
+        {
             string tempPath = filePath + TempExtension;
             try
             {
@@ -59,6 +66,7 @@ namespace MyUtils.JsonUtils
         /// <returns>ロードされたテキストデータ。ファイルが存在しない場合はnullを返す。</returns>
         public static string LoadText(string fileName)
         {
+            BackgroundFileWriter.Flush(); // 書いている途中なら、終わってから読む
             string filePath = GetFilePath(fileName);
             if (!File.Exists(filePath)) return null;
 

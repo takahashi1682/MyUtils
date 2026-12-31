@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Threading.Tasks;
 using UnityEngine;
 
 namespace MyUtils.JsonUtils
@@ -45,6 +46,34 @@ namespace MyUtils.JsonUtils
 
             // 3. データ本体を保存 (エラー処理はJsonFileHandler側で担当)
             PersistentDataTextFileHandler.SaveText(filePath, dataToSave);
+        }
+
+        public static Task SaveDataAsync(T outputData, string fileName)
+            => SaveDataAsync(outputData, fileName, false, string.Empty);
+
+        /// <summary>
+        /// データオブジェクトを、メインスレッドを止めずに暗号化・保存します。
+        /// 呼んだ瞬間の内容を保存するので、書き終わる前にデータを変えてもかまいません。待たずに続けて呼んでも、順番どおりに書きます。
+        /// メインスレッドから呼びます。
+        /// </summary>
+        public static Task SaveDataAsync(T outputData, string fileName, bool isEncrypt, string aesKey)
+        {
+            string filePath = PersistentDataTextFileHandler.GetFilePath($"{fileName}.json");
+            string ivPath = PersistentDataTextFileHandler.GetFilePath($"{fileName}.iv");
+            string json = JsonUtility.ToJson(outputData, false);
+
+            return BackgroundFileWriter.Enqueue(() =>
+            {
+                string dataToSave = json;
+                if (isEncrypt)
+                {
+                    byte[] iv = AESEncryption.GenerateRandomIV();
+                    dataToSave = AESEncryption.Encrypt(json, iv, aesKey);
+                    PersistentDataTextFileHandler.WriteText(ivPath, AESEncryption.BytesToHex(iv));
+                }
+
+                PersistentDataTextFileHandler.WriteText(filePath, dataToSave);
+            });
         }
 
         public static bool LoadData(out T loadData)
