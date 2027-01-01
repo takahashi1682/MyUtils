@@ -8,6 +8,10 @@ using UnityEngine;
 
 namespace MyUtils
 {
+    /// <summary>
+    /// シーンの一覧。押すと開く。右の☆を押すとブックマークになり、フィルターに関係なく、いつも一番上に並ぶ。
+    /// ブックマークはシーンの GUID で保存するので、シーンの名前や場所を変えても残る(プロジェクトごと・自分だけの設定)
+    /// </summary>
     public class SceneOpenWindow : EditorWindow
     {
         [MenuItem("Window/MyUtils/Scene Open Window")]
@@ -15,7 +19,13 @@ namespace MyUtils
 
         private const string SaveKEYFilter = "MyUtils.SceneOpenWindow.FilterText";
 
+        private const string SaveKeyBookmarks = "MyUtils.SceneOpenWindow.Bookmarks";
+        private const float BookmarkButtonWidth = 24f;
+        private static readonly Color BookmarkColor = new(1f, 0.8f, 0.2f);
+
         private string[] _allScenePaths; 
+        private List<string> _bookmarkGuids = new(); // ブックマークした順
+        private List<string> _bookmarkPaths = new(); // 表示用(消えたシーンは含まない)
         private List<string> _filteredScenePaths = new(); // 高速化：表示用のリストをキャッシュ
         private string _filterText = "Assets/"; 
         private GUIStyle _buttonStyle;
@@ -26,6 +36,7 @@ namespace MyUtils
         {
             _filterText = EditorPrefs.GetString(SaveKEYFilter, "Assets/");
             _sceneIcon = EditorGUIUtility.IconContent("SceneAsset Icon");
+            LoadBookmarks();
             RefreshSceneList();
         }
 
@@ -50,21 +61,55 @@ namespace MyUtils
             _scrollPosition = EditorGUILayout.BeginScrollView(_scrollPosition);
 
             // 高速化：計算済みのリストを表示するだけ
-            foreach (string scenePath in _filteredScenePaths)
-            {
-                string label = System.IO.Path.GetFileNameWithoutExtension(scenePath);
-                var content = new GUIContent(label, _sceneIcon.image);
+            string toggledPath = null; // 並べている途中でリストが変わらないように、あとで切り替える
+            foreach (string scenePath in _bookmarkPaths)
+                if (DrawScene(scenePath, true)) toggledPath = scenePath;
 
-                if (GUILayout.Button(content, _buttonStyle))
-                {
-                    if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
-                    {
-                        EditorSceneManager.OpenScene(scenePath);
-                    }
-                }
-            }
+            if (_bookmarkPaths.Count > 0) EditorGUILayout.Space();
+
+            foreach (string scenePath in _filteredScenePaths)
+                if (DrawScene(scenePath, false)) toggledPath = scenePath;
 
             EditorGUILayout.EndScrollView();
+
+            if (toggledPath != null) ToggleBookmark(toggledPath);
+        }
+
+        // シーン1つの行(開くボタンと☆)。☆が押されたら true
+        private bool DrawScene(string scenePath, bool isBookmarked)
+        {
+            using var row = new EditorGUILayout.HorizontalScope();
+
+            string label = System.IO.Path.GetFileNameWithoutExtension(scenePath);
+            // 長い名前でも☆が画面の外に出ないように、開くボタンは縮められるようにする
+            if (GUILayout.Button(new GUIContent(label, _sceneIcon.image, scenePath), _buttonStyle, GUILayout.MinWidth(0f))
+                && EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            {
+                EditorSceneManager.OpenScene(scenePath);
+            }
+
+            var defaultColor = GUI.contentColor;
+            if (isBookmarked) GUI.contentColor = BookmarkColor;
+            var star = new GUIContent(isBookmarked ? "★" : "☆", isBookmarked ? "ブックマークを外す" : "ブックマークして、一番上に表示する");
+            bool isToggled = GUILayout.Button(star, EditorStyles.miniButton, GUILayout.Width(BookmarkButtonWidth), GUILayout.Height(_buttonStyle.fixedHeight));
+            GUI.contentColor = defaultColor;
+            return isToggled;
+        }
+
+        private void LoadBookmarks()
+        {
+            string saved = EditorUserSettings.GetConfigValue(SaveKeyBookmarks);
+            _bookmarkGuids = string.IsNullOrEmpty(saved) ? new List<string>() : saved.Split(',').ToList();
+        }
+
+        private void ToggleBookmark(string scenePath)
+        {
+            string guid = AssetDatabase.AssetPathToGUID(scenePath);
+            if (!_bookmarkGuids.Remove(guid)) _bookmarkGuids.Add(guid);
+
+            EditorUserSettings.SetConfigValue(SaveKeyBookmarks, string.Join(",", _bookmarkGuids));
+            UpdateFilteredList();
+            Repaint();
         }
 
         // スタイルとアイコンは使い回すが、Playモードの切り替えやテーマ変更などで
@@ -100,17 +145,14 @@ namespace MyUtils
         {
             if (_allScenePaths == null) return;
 
-            if (string.IsNullOrEmpty(_filterText))
-            {
-                _filteredScenePaths = _allScenePaths.ToList();
-            }
-            else
-            {
-                string lowerFilter = _filterText.ToLower();
-                _filteredScenePaths = _allScenePaths
-                    .Where(path => path.ToLower().Contains(lowerFilter))
-                    .ToList();
-            }
+            _bookmarkPaths = _bookmarkGuids.Select(AssetDatabase.GUIDToAssetPath).Where(_allScenePaths.Contains).ToList();
+
+            // ブックマークしたものは上に出しているので、下の一覧には出さない
+            string lowerFilter = (_filterText ?? "").ToLower();
+            _filteredScenePaths = _allScenePaths
+                .Where(path => path.ToLower().Contains(lowerFilter))
+                .Except(_bookmarkPaths)
+                .ToList();
         }
     }
 }

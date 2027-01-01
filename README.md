@@ -183,7 +183,7 @@ MyUtils/
 ### エディタ拡張(Editor)
 - `DebugMethod`系: `[DebugMethod]` 属性を付けたメソッドをInspectorからボタン実行できるようにする機能一式
 - `SceneReferenceDrawer` / `FlagsParameterDrawer` / `ReadOnlyDrawer`(カスタムプロパティドロワー)
-- `SceneOpenWindow` / `FolderPainter` / `Separator`系 / `DebugFlagWindow`(エディタ作業効率化ツール)
+- `SceneOpenWindow`(シーンの一覧。☆でブックマークすると一番上に並ぶ) / `FolderPainter` / `Separator`系 / `DebugFlagWindow`(エディタ作業効率化ツール)
 - `FolderPainter`: Projectウィンドウでフォルダを右クリック > MyUtils > Set Folder Color... で、そのフォルダだけに色を付ける(フォルダの .meta に保存)
 
 ## 関連プロジェクト
