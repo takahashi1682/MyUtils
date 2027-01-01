@@ -9,7 +9,7 @@ using UnityEngine;
 namespace MyUtils
 {
     /// <summary>
-    /// シーンの一覧。押すと開く。右の☆を押すとブックマークになり、フィルターに関係なく、いつも一番上に並ぶ。
+    /// シーンの一覧。押すと開く。左の☆を押すとブックマークになり、フィルターに関係なく、いつも一番上に並ぶ。
     /// ブックマークはシーンの GUID で保存するので、シーンの名前や場所を変えても残る(プロジェクトごと・自分だけの設定)
     /// </summary>
     public class SceneOpenWindow : EditorWindow
@@ -75,10 +75,16 @@ namespace MyUtils
             if (toggledPath != null) ToggleBookmark(toggledPath);
         }
 
-        // シーン1つの行(開くボタンと☆)。☆が押されたら true
+        // シーン1つの行(☆と開くボタン)。☆が押されたら true
         private bool DrawScene(string scenePath, bool isBookmarked)
         {
             using var row = new EditorGUILayout.HorizontalScope();
+
+            var defaultColor = GUI.contentColor;
+            if (isBookmarked) GUI.contentColor = BookmarkColor;
+            var star = new GUIContent(isBookmarked ? "★" : "☆", isBookmarked ? "ブックマークを外す" : "ブックマークして、一番上に表示する");
+            bool isToggled = GUILayout.Button(star, EditorStyles.miniButton, GUILayout.Width(BookmarkButtonWidth), GUILayout.Height(_buttonStyle.fixedHeight));
+            GUI.contentColor = defaultColor;
 
             string label = System.IO.Path.GetFileNameWithoutExtension(scenePath);
             // 長い名前でも☆が画面の外に出ないように、開くボタンは縮められるようにする
@@ -88,11 +94,6 @@ namespace MyUtils
                 EditorSceneManager.OpenScene(scenePath);
             }
 
-            var defaultColor = GUI.contentColor;
-            if (isBookmarked) GUI.contentColor = BookmarkColor;
-            var star = new GUIContent(isBookmarked ? "★" : "☆", isBookmarked ? "ブックマークを外す" : "ブックマークして、一番上に表示する");
-            bool isToggled = GUILayout.Button(star, EditorStyles.miniButton, GUILayout.Width(BookmarkButtonWidth), GUILayout.Height(_buttonStyle.fixedHeight));
-            GUI.contentColor = defaultColor;
             return isToggled;
         }
 
